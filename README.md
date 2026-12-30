@@ -2,7 +2,7 @@
 
 # Amble pronunciation add-on (eSpeak NG)
 
-An optional add-on for [Amble](https://github.com/AmbleCode/amble-releases). It lets Amble's local read-aloud
+An optional add-on for [Amble](https://github.com/AmbleCode/Amble). It lets Amble's local read-aloud
 voices speak Spanish, French, Hindi, Italian and Brazilian Portuguese with native pronunciation. Without it,
 Amble still works and reads those voices with English pronunciation.
 
