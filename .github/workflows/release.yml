@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, for example v1.52.0-1"
+        description: "Release tag, for example v1.52.0-2"
         required: true
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
       UPSTREAM_VERSION: "1.52.0"
       UPSTREAM_COMMIT: "4870adfa25b1a32b4361592f1be8a40337c58d6c"
+      PCAUDIOLIB_COMMIT: "0c0f018f6995455220f70d2138186c8ed79b6877"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -54,17 +55,30 @@ jobs:
       - name: Make the matching source archive from the pinned upstream commit
         shell: bash
         run: |
+          # The archives hold the files as upstream stores them, not with this runner's Windows line endings.
+          git config --global core.autocrlf false
+          git config --global core.eol lf
           git clone --quiet https://github.com/espeak-ng/espeak-ng.git upstream
           git -C upstream checkout --quiet "$UPSTREAM_COMMIT"
           [ "$(git -C upstream rev-parse HEAD)" = "$UPSTREAM_COMMIT" ]
           git -C upstream archive --format=tar.gz --prefix="espeak-ng-$UPSTREAM_VERSION/" \
             -o "../dist/espeak-ng-$UPSTREAM_VERSION-source.tar.gz" HEAD
 
+      - name: Make the source archive of pcaudiolib, which is compiled into the library
+        shell: bash
+        run: |
+          git clone --quiet https://github.com/espeak-ng/pcaudiolib.git pcaudiolib
+          git -C pcaudiolib checkout --quiet "$PCAUDIOLIB_COMMIT"
+          [ "$(git -C pcaudiolib rev-parse HEAD)" = "$PCAUDIOLIB_COMMIT" ]
+          short="${PCAUDIOLIB_COMMIT:0:8}"
+          git -C pcaudiolib archive --format=tar.gz --prefix="pcaudiolib-$short/" \
+            -o "../dist/pcaudiolib-$short-source.tar.gz" HEAD
+
       - name: Write checksums
         shell: bash
         run: |
           cd dist
-          sha256sum amble-espeak-ng-*.zip espeak-ng-*-source.tar.gz > SHA256SUMS.txt
+          sha256sum amble-espeak-ng-*.zip espeak-ng-*-source.tar.gz pcaudiolib-*-source.tar.gz > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create a draft release
@@ -73,4 +87,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$TAG" dist/* --draft --title "eSpeak NG $UPSTREAM_VERSION add-on ($TAG)" \
-            --notes "Unmodified eSpeak NG $UPSTREAM_VERSION for Amble. The matching source is attached. Licence and compliance: docs/COMPLIANCE.md."
+            --notes "Unmodified eSpeak NG $UPSTREAM_VERSION for Amble. The matching source of eSpeak NG and of pcaudiolib, which is compiled into its library, is attached. Licence and compliance: https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/COMPLIANCE.md"

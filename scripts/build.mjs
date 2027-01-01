@@ -20,9 +20,12 @@ import JSZip from "jszip";
 import { LICENSE_FILES } from "./licenses.mjs";
 
 export const VERSION = "1.52.0";
-export const PACKAGE_REVISION = "1";
+export const PACKAGE_REVISION = "2";
 export const PLATFORM = "win32-x64";
 export const SOURCE_COMMIT = "4870adfa25b1a32b4361592f1be8a40337c58d6c";
+// Upstream's Windows build compiles pcaudiolib into libespeak-ng.dll from a second repository, which it does
+// not pin. This is the commit its default branch was at when the DLL in the installer was linked.
+export const PCAUDIOLIB_COMMIT = "0c0f018f6995455220f70d2138186c8ed79b6877";
 const MSI_URL = `https://github.com/espeak-ng/espeak-ng/releases/download/${VERSION}/espeak-ng.msi`;
 const MSI_SHA256 = "7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9";
 const RAW = `https://raw.githubusercontent.com/espeak-ng/espeak-ng/${VERSION}`;
@@ -30,6 +33,7 @@ const MAX_FILES = 2_000;
 const TOP_LEVEL = new Set(["espeak-ng.exe", "libespeak-ng.dll", "espeak-ng-data"]);
 const ARCHIVE = `amble-espeak-ng-${PLATFORM}-${VERSION}-${PACKAGE_REVISION}.zip`;
 const SOURCE_ARCHIVE = `espeak-ng-${VERSION}-source.tar.gz`;
+const PCAUDIOLIB_ARCHIVE = `pcaudiolib-${PCAUDIOLIB_COMMIT.slice(0, 8)}-source.tar.gz`;
 
 function fail(message) {
   console.error(`build: ${message}`);
@@ -83,13 +87,20 @@ function sourceNotice() {
     "LICENCES  COPYING (GPL-3.0-or-later, the program and its language data), COPYING.APACHE (Apache-2.0),",
     "          COPYING.BSD2 (BSD-2-Clause) and COPYING.UCD (Unicode data files). Each is the upstream text.",
     "",
-    "SOURCE    The complete corresponding source for exactly this version is published beside this package, in",
-    `the same release, as ${SOURCE_ARCHIVE} (a git archive of upstream commit ${SOURCE_COMMIT}, tag ${VERSION}).`,
-    "It is available at no charge for as long as the package is. Upstream's repository is",
+    "SOURCE    The corresponding source is published beside this package, in the same release, as two archives:",
+    `  ${SOURCE_ARCHIVE}`,
+    `    eSpeak NG, upstream commit ${SOURCE_COMMIT}, tag ${VERSION}`,
+    `  ${PCAUDIOLIB_ARCHIVE}`,
+    "    pcaudiolib (GPL-3.0-or-later, Copyright Reece H. Dunn and contributors), compiled into",
+    `    libespeak-ng.dll; commit ${PCAUDIOLIB_COMMIT}. Unpack it into src/pcaudiolib of the first.`,
+    "They are available at no charge for as long as the package is. The releases are at",
+    "  https://github.com/AmbleCode/amble-espeak-ng-addon/releases",
+    "Upstream's repositories are",
     `  https://github.com/espeak-ng/espeak-ng/tree/${VERSION}`,
+    `  https://github.com/espeak-ng/pcaudiolib/tree/${PCAUDIOLIB_COMMIT}`,
     "",
-    "WRITTEN OFFER  If you received this package and cannot get that archive, write to the address in",
-    "SOURCE-OFFER.md of the repository named in README.md and the source will be sent for the cost of",
+    "WRITTEN OFFER  If you received this package and cannot get those archives, write to the address in",
+    "SOURCE-OFFER.md of https://github.com/AmbleCode/amble-espeak-ng-addon and the source will be sent for the cost of",
     "doing so, for at least three years after you received the package.",
     "",
     "NO WARRANTY  This program comes with ABSOLUTELY NO WARRANTY, to the extent permitted by law.",

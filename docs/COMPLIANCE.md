@@ -17,6 +17,7 @@ x64 package is built today; upstream publishes no Linux or macOS binaries.
 | Component | Licence | Where the text is |
 | --- | --- | --- |
 | eSpeak NG program, library, language data | GPL-3.0-or-later | `COPYING` |
+| `pcaudiolib`, compiled into `libespeak-ng.dll` | GPL-3.0-or-later | `COPYING` |
 | Bundled Apache-licensed components | Apache-2.0 | `COPYING.APACHE` |
 | `getopt` compatibility code (Windows) | BSD-2-Clause | `COPYING.BSD2` |
 | Unicode data files | Unicode terms | `COPYING.UCD` |
@@ -29,12 +30,23 @@ The scripts, documents and workflow in this repository are licensed GPL-3.0-or-l
 | --- | --- |
 | Give recipients the licence (section 4, 5) | `COPYING` and the other three texts are inside every package, unchanged and hash-pinned in `scripts/licenses.mjs`. The verifier fails a package without them. |
 | Keep copyright and warranty notices (section 4) | Upstream files are not edited. `SOURCE.txt` states the no-warranty text and names the authors. |
-| Convey object code only with the Corresponding Source (section 6) | The source archive for exactly the shipped version is attached to the **same release**, next to the package, with a notice directing users to it. This is section 6(d). |
+| Convey object code only with the Corresponding Source (section 6) | Two archives are attached to the **same release**, next to the package, with a notice directing users to them: eSpeak NG at the shipped tag, and `pcaudiolib` at `0c0f018f`. This is section 6(d). |
 | Source stays available (section 6(d)) | Releases are not deleted while the package is offered. If a release is withdrawn, its source is withdrawn with it. |
 | Written offer as a fallback | `SOURCE.txt` and `SOURCE-OFFER.md` offer the source by written request for at least three years. |
 | Do not impose further restrictions (section 10) | The package adds no terms. Recipients may use, change and redistribute it under the GPL. |
 | Indicate changes (section 5(a)) | There are none. Any future change must be marked and published as source. |
 | Patent licence (section 11) | Nothing is added to eSpeak NG. Contributors' grants pass on as upstream gives them. |
+
+## What the binaries are built from
+
+Upstream's Windows project compiles `libespeak-ng.dll` from its own tree plus `pcaudiolib`, which its build
+checks out from `espeak-ng/pcaudiolib` into `src/pcaudiolib` without pinning a revision and which is therefore
+not in eSpeak NG's own source. The DLL was linked on 2024-12-12 at 13:29 UTC; that repository's default branch
+was then at `0c0f018f6995455220f70d2138186c8ed79b6877`. The Windows sources are the same in the
+commits on either side of it. Upstream did not record the revision, so this is established from those dates.
+
+The language data is compiled from `phsource` and `dictsource` in the eSpeak NG archive. The program uses the
+Microsoft Visual C++ runtime, which Windows or Microsoft's redistributable provides; it is not in the package.
 
 ## Why Amble is not covered by the GPL
 
@@ -62,9 +74,9 @@ Do these before publishing any release. The workflow creates a **draft** so a pe
 - [ ] `SOURCE-OFFER.md` has a real contact address (the workflow fails while the placeholder remains).
 - [ ] The tag, `package.json` version and package revision agree.
 - [ ] `node scripts/verify.mjs` passes on the built zip.
-- [ ] The release holds the package, `espeak-ng-<version>-source.tar.gz` and `SHA256SUMS.txt`, and the notes
-      link to this page.
-- [ ] The source archive was made from the commit named in `SOURCE.txt`.
+- [ ] The release holds the package, both source archives and `SHA256SUMS.txt`, and the notes link to this
+      page.
+- [ ] Each source archive was made from the commit named in `SOURCE.txt`.
 - [ ] Amble's `PRONUNCIATION_ADDON_RELEASES` is updated with the published zip's SHA-256 and size.
 
 ## Names and endorsement

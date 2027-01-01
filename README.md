@@ -2,7 +2,7 @@
 
 # Amble pronunciation add-on (eSpeak NG)
 
-An optional add-on for [Amble](https://github.com/AmbleCode/amble-releases). It lets Amble's local read-aloud
+An optional add-on for [Amble](https://github.com/AmbleCode/Amble). It lets Amble's local read-aloud
 voices speak Spanish, French, Hindi, Italian and Brazilian Portuguese with native pronunciation. Without it,
 Amble still works and reads those voices with English pronunciation.
 
@@ -13,17 +13,18 @@ See [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
 
 ## Status
 
-Not yet released. The package builds and verifies, but nothing has been published, the release workflow has
-not been run, and the licence review in the checklist is outstanding. Windows x64 is the only platform; upstream
-ships no Linux or macOS binaries.
+Published on the [releases page](https://github.com/AmbleCode/amble-espeak-ng-addon/releases). The lawyer
+review in the release checklist has not been done. Windows x64 is the only platform; upstream ships no Linux or
+macOS binaries. The program needs the Microsoft Visual C++ runtime (x64).
 
 ## What is in a release
 
 | Asset | What it is |
 | --- | --- |
 | `amble-espeak-ng-<platform>-<version>.zip` | The add-on package: program, library, language data, all four licence texts, `SOURCE.txt`, `manifest.json` |
-| `espeak-ng-<version>-source.tar.gz` | The complete corresponding source for exactly that version |
-| `SHA256SUMS.txt` | SHA-256 of both |
+| `espeak-ng-<version>-source.tar.gz` | The eSpeak NG source for exactly that version |
+| `pcaudiolib-<commit>-source.tar.gz` | The source of `pcaudiolib`, compiled into the library |
+| `SHA256SUMS.txt` | SHA-256 of all three |
 
 ## How Amble uses it
 
@@ -39,7 +40,7 @@ Windows with Node 20 or later:
 ```sh
 npm ci
 node scripts/build.mjs --out dist --download
-node scripts/verify.mjs dist/amble-espeak-ng-win32-x64-1.52.0-1.zip
+node scripts/verify.mjs dist/amble-espeak-ng-win32-x64-1.52.0-2.zip
 ```
 
 `build.mjs` fetches upstream's published installer, checks its pinned SHA-256, unpacks it into a temporary
@@ -48,7 +49,7 @@ nothing in eSpeak NG.
 
 ## Getting the source
 
-Every release carries the matching source archive, and [SOURCE-OFFER.md](SOURCE-OFFER.md) explains how to ask
+Every release carries the matching source archives, and [SOURCE-OFFER.md](SOURCE-OFFER.md) explains how to ask
 for it in writing.
 
 ## Licence
